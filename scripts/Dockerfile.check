@@ -1,0 +1,9 @@
+# Everything scripts/check.sh and scripts/bench.sh need in one image: Elixir and Erlang/OTP, curl, and Node 24
+# for the page smoke test.
+#   docker build -f scripts/Dockerfile.check -t cursors-check scripts
+#   docker run --rm -v "$PWD:/src" -w /src cursors-check scripts/check.sh
+FROM node:24-bookworm-slim AS node
+FROM elixir:1.17-otp-27
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+ENV LANG=C.UTF-8 ELIXIR_ERL_OPTIONS=+fnu

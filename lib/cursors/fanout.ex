@@ -83,20 +83,47 @@ defmodule Cursors.Fanout do
     {:noreply, n}
   end
 
-  # The socket driver answers every write with an {:inet_reply, ...} message.
+  # The socket driver answers every write with an {:inet_reply, ...} message
+  # (3 elements before OTP 26, 4 elements with the request reference since).
   def handle_info({:inet_reply, _socket, _status}, n), do: {:noreply, n}
+  def handle_info({:inet_reply, _socket, _status, _ref}, n), do: {:noreply, n}
+
+  # Since OTP 26 the TCP driver reads every send request as a header holding a
+  # reference (prim_inet:send/3 builds it the same way), then the data. Raw
+  # data without the header is refused and the port closes with einval, which
+  # broke every client on OTP 26 and 27 (found 2026-12-11; OTP 25 was fine).
+  @send_header String.to_integer(System.otp_release()) >= 26
 
   # Returns false when the socket is busy (send queue over its high watermark)
   # or already closed.
   defp write(socket, data, opts) do
-    :erlang.port_command(socket, data, opts)
+    :erlang.port_command(socket, [send_header() | List.wrap(data)], opts)
   rescue
     ArgumentError -> false
+  end
+
+  if @send_header do
+    # One reference per shard, made once; the replies that carry it are ignored.
+    defp send_header do
+      case Process.get(:send_header) do
+        nil ->
+          ref = :erlang.term_to_binary(make_ref(), [:local])
+          header = <<byte_size(ref)::16, ref::binary>>
+          Process.put(:send_header, header)
+          header
+
+        header ->
+          header
+      end
+    end
+  else
+    defp send_header, do: []
   end
 
   defp flush_replies do
     receive do
       {:inet_reply, _, _} -> flush_replies()
+      {:inet_reply, _, _, _} -> flush_replies()
     after
       0 -> :ok
     end

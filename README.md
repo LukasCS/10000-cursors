@@ -67,6 +67,14 @@ scripts/check.sh       # tests + start the server + fetch page and stats
 scripts/bench.sh       # the load-test runs below, results in bench-results/
 ```
 
+`python scripts/see_it_run.py` (Docker, Playwright, Chrome) runs `scripts/check.sh` in
+`scripts/Dockerfile.check` (Elixir 1.17, OTP 27), then opens the page in two Chrome
+windows against the server in Docker: both count 2 online, moving the mouse in one
+draws its cursor in the other, closing one takes it off the count. 8 of 8 on
+2026-12-11. `--bench` adds `scripts/bench.sh`.
+
+![Window B in Chrome showing the cursor of window A](docs/two-windows.png)
+
 The server tests open real WebSocket connections and check that a move from
 one client reaches another, a new client gets existing cursors, a cursor that
 disconnects is removed for everyone, bad input is ignored, oversized frames
@@ -114,6 +122,40 @@ Other numbers from the same runs:
 per process, and each connection is one open file on the server. The highest
 number one instance can hold was not reached; it was limited by that setting,
 not by the server.
+
+### A bug found on OTP 26 and 27, and the laptop runs
+
+Run on a laptop on 2026-12-11 with Elixir 1.17 and **OTP 27**, 6 of the 16 tests
+failed and no browser got a single cursor: every WebSocket closed right after
+the upgrade. With OTP 25, as on the build machine, all 16 passed. The cause:
+the fan-out shards write into the sockets with `:erlang.port_command/3`, and
+since OTP 26 the TCP driver reads each send request as a header carrying a
+reference, then the data. The raw frame without that header was refused and
+the port closed with `einval`. `Cursors.Fanout` now adds the header on OTP 26
+and newer (the same header `prim_inet:send/3` builds) and writes as before on
+OTP 25. After the fix: 16 of 16 tests on OTP 25, 26 and 27, and on all three a
+client that never reads gets the same treatment (with `nosuspend`, 17 writes
+of 1 KB accepted, the next 1,983 refused instead of blocking the shard).
+
+The load-test matrix was then run twice on the laptop (Intel Core Ultra 9
+275HX), in Docker limited to 4 CPUs, OTP 27, open-file limit 100,000; raw
+files in `bench-results/laptop-2026-12-11-run1/` and `-run2/`. Second run:
+
+| Connected cursors | Moving (10 Hz) | Connect failures | Delay p50 | p95 | p99 | max | Server memory |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 100 | 0 | 23.7 ms | 47.9 ms | 66.1 ms | 86.9 ms | 63.9 MiB |
+| 5,000 | 100 | 0 | 28.5 ms | 171.0 ms | 450.2 ms | 503.1 ms | 100.1 MiB |
+| 10,000 | 0 | 0 | 42.1 ms | 63.2 ms | 68.4 ms | 69.2 ms | 145.2 MiB |
+| 10,000 | 100 | 0 | 55.0 ms | 527.3 ms | 716.2 ms | 834.2 ms | 147.2 MiB |
+| 10,000 | 1,000 | 0 | 56.2 ms | 240.2 ms | 814.1 ms | 1,103.5 ms | 200.7 MiB |
+| 19,000 | 100 | 0 | 65.7 ms | 108.7 ms | 162.7 ms | 170.9 ms | 231.6 MiB |
+
+The medians are close to the build machine's; the slow tail is not steady here.
+In the first run the 10,000-with-1,000-moving case lost 110 connections while
+connecting and its p50 was 520 ms, while the same case run alone, on a fresh
+container, had 0 failures and p50 41.8 ms, p99 106.8 ms. Docker on Windows runs
+in a WSL 2 virtual machine on a laptop that is doing other work, so these
+numbers say what the server does there, not its limit.
 
 ## Project layout
 
