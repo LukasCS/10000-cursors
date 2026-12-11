@@ -47,7 +47,7 @@ share one canvas.
 
 ## Run it
 
-Needs Elixir 1.15 or newer and Erlang/OTP 25 or newer.
+Tested with Elixir 1.17 on Erlang/OTP 25, 26 and 27 (the CI runs the tests on all three).
 
 ```bash
 MIX_ENV=prod mix run --no-halt        # http://localhost:4000
