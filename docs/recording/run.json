@@ -1,0 +1,196 @@
+{
+"started": "2026-12-15T18:26:21-03:00",
+"date": "2026-12-15",
+"machine": "Windows 11, Intel(R) Core(TM) Ultra 9 275HX",
+"command": "D:\\MastersPlan\\JobsAPP\\.venv\\Scripts\\python.exe scripts\\see_it_run.py",
+"exit_code": 0,
+"duration_s": 22.6,
+"lines": [
+{
+"t": 1.01,
+"text": "ok   the check image builds (Elixir 1.17, OTP 27, Node 24) "
+},
+{
+"t": 14.02,
+"text": "check exit 0"
+},
+{
+"t": 14.02,
+"text": "== tests"
+},
+{
+"t": 14.02,
+"text": "Compiling 11 files (.ex)"
+},
+{
+"t": 14.02,
+"text": "Generated cursors app"
+},
+{
+"t": 14.02,
+"text": "Running ExUnit with seed: 455655, max_cases: 8"
+},
+{
+"t": 14.02,
+"text": ""
+},
+{
+"t": 14.02,
+"text": "................"
+},
+{
+"t": 14.02,
+"text": "Finished in 0.2 seconds (0.05s async, 0.1s sync)"
+},
+{
+"t": 14.02,
+"text": "16 tests, 0 failures"
+},
+{
+"t": 14.02,
+"text": "== start server on port 4100"
+},
+{
+"t": 14.02,
+"text": "== page"
+},
+{
+"t": 14.02,
+"text": "page has a canvas: ok"
+},
+{
+"t": 14.02,
+"text": "== stats"
+},
+{
+"t": 14.02,
+"text": "{\"last_batch\":0,\"last_frame_bytes\":11,\"last_recipients\":0,\"late_ticks\":0,\"max_batch\":0,\"max_fanout_us\":14,\"memory_bytes\":55382032,\"moves_in\":0,\"online\":0,\"processes\":81,\"shard_runs\":4,\"shards\":4,\"sum_fanout_us\":39,\"ticks\":1}"
+},
+{
+"t": 14.02,
+"text": "== page script (run in Node against the server)"
+},
+{
+"t": 14.02,
+"text": "page ok: id #1, move broadcast as 32767,32767, page shows 2 online"
+},
+{
+"t": 14.02,
+"text": "== small load test (200 cursors, 20 moving, 5 s)"
+},
+{
+"t": 14.02,
+"text": "Compiling 11 files (.ex)"
+},
+{
+"t": 14.02,
+"text": "Generated cursors app"
+},
+{
+"t": 14.02,
+"text": "connected 200 cursors in 17 ms (0 failed)"
+},
+{
+"t": 14.02,
+"text": ""
+},
+{
+"t": 14.02,
+"text": "clients connected     200 (0 failed, 200 still connected at end)"
+},
+{
+"t": 14.02,
+"text": "server says online    200"
+},
+{
+"t": 14.02,
+"text": "movers                20 at 10 Hz"
+},
+{
+"t": 14.02,
+"text": "probe updates         50 sent, 50 shown, 0 merged into a newer one by the server"
+},
+{
+"t": 14.02,
+"text": "latency ms            %{max: 50.3, p50: 26.0, p95: 48.0, p99: 50.3}"
+},
+{
+"t": 14.02,
+"text": "server fan-out        mean 480 us, max 989 us per shard per tick (4 shards)"
+},
+{
+"t": 14.02,
+"text": "server ticks          120 in 5 s (0 waited for the previous fan-out)"
+},
+{
+"t": 14.02,
+"text": "server memory         55.7 MiB, 281 processes"
+},
+{
+"t": 14.02,
+"text": "bytes to sim clients  0.4 MB/s"
+},
+{
+"t": 14.02,
+"text": ""
+},
+{
+"t": 14.02,
+"text": "== check passed"
+},
+{
+"t": 14.02,
+"text": ""
+},
+{
+"t": 14.02,
+"text": "ok   scripts/check.sh passes: tests, page, stats, the page's script in Node, 200-cursor load test 16 tests, 0 failures"
+},
+{
+"t": 16.97,
+"text": "ok   the server starts in Docker "
+},
+{
+"t": 17.62,
+"text": "ok   both windows connect and count 2 online window A is you are #1, window B is you are #2"
+},
+{
+"t": 19.26,
+"text": "ok   moving the mouse in window A draws A's cursor in window B bright pixels in B: 0 before, 111 after; server moves_in 17"
+},
+{
+"t": 19.36,
+"text": "ok   closing window A takes it off window B's count "
+},
+{
+"t": 19.4,
+"text": "ok   no script errors "
+},
+{
+"t": 19.93,
+"text": "7 of 7"
+}
+],
+"shots": [
+{
+"t": 17.97,
+"file": "shot-01.png",
+"source": "1-window-b-before.png"
+},
+{
+"t": 19.3,
+"file": "shot-02.png",
+"source": "two-windows.png"
+},
+{
+"t": 19.33,
+"file": "shot-03.png",
+"source": "3-window-a.png"
+},
+{
+"t": 19.39,
+"file": "shot-04.png",
+"source": "4-window-b-alone.png"
+}
+]
+}

@@ -8,6 +8,10 @@ Built in **Elixir and OTP with no outside packages**: the HTTP server, the
 WebSocket protocol (RFC 6455), the broadcast loop and the load test are all
 written here on top of the standard library (`:gen_tcp`, ETS, processes).
 
+**See it: https://lukascs.github.io/10000-cursors/** (a recording of a real run on 2026-12-15: the checks and two Chrome
+windows sharing cursors through the server, played back step by step with the full output and pictures. The page
+needs its Elixir server, which GitHub Pages cannot run; run it yourself with "Run it" below.)
+
 ## How it works
 
 ```

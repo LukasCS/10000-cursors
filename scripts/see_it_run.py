@@ -14,6 +14,7 @@ The page needs its server, so there is no published page to check. Needs Docker,
 Exit code 1 when a check fails.
 """
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -31,6 +32,12 @@ IMAGE = "cursors-check"
 LIVE = "cursors-see-it-run"
 COPY = "mkdir /w && cd /src && tar --exclude=_build --exclude=deps -cf - . | tar -xf - -C /w && cd /w"
 results = []
+RECORD = os.environ.get("RECORD_SHOTS")   # set by tools/record_run.py: the whole check output and more pictures
+
+
+def snap(page, name):
+    if RECORD:
+        page.screenshot(path=str(pathlib.Path(RECORD) / f"{name}.png"))
 
 
 def check(name, good, detail=""):
@@ -50,6 +57,8 @@ def docker_checks(bench):
         ran = subprocess.run(["docker", "run", "--rm", "--cpus=4", "--ulimit", "nofile=100000:100000", "-v", f"{ROOT}:/src:ro", "-v", f"{out}:/out",
                               IMAGE, "bash", "-c", script], capture_output=True, timeout=2400)
         said = ran.stdout.decode("utf-8", "replace")
+        if RECORD:
+            print(said, flush=True)
         tests = re.search(r"(\d+) tests, 0 failures", said)
         check("scripts/check.sh passes: tests, page, stats, the page's script in Node, 200-cursor load test",
               "check exit 0" in said and "== check passed" in said and tests, tests.group(0) if tests else said[-2000:])
@@ -99,6 +108,7 @@ def two_windows(browser):
             page.wait_for_function("document.getElementById('online').textContent === '2'", timeout=15000)
         check("both windows connect and count 2 online", True, f"window A is {a.text_content('#me')}, window B is {b.text_content('#me')}")
         b.wait_for_timeout(300)
+        snap(b, "1-window-b-before")
         before = b.evaluate(PAINTED)
         for step in range(20):
             a.mouse.move(200 + step * 25, 200 + step * 10)
@@ -109,9 +119,11 @@ def two_windows(browser):
         check("moving the mouse in window A draws A's cursor in window B", after > before + 20,
               f"bright pixels in B: {before} before, {after} after; server moves_in {stats.get('moves_in')}")
         b.screenshot(path=ROOT / "docs" / "two-windows.png")
+        snap(a, "3-window-a")
         a.close()
         b.wait_for_function("document.getElementById('online').textContent === '1'", timeout=15000)
         check("closing window A takes it off window B's count", True)
+        snap(b, "4-window-b-alone")
         check("no script errors", not problems, "; ".join(problems))
     finally:
         subprocess.run(["docker", "rm", "-f", LIVE], capture_output=True, timeout=60)
